@@ -26,7 +26,8 @@ import {
   Close as CloseIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
-import { useNoteStore } from '../stores/noteStore';
+import { isTabDirty, useNoteStore } from '../stores/noteStore';
+import { useDialogStore } from '../stores/dialogStore';
 import { useAuthStore } from '../stores/authStore';
 import { useSettingsStore } from '../stores/settingsStore';
 
@@ -54,6 +55,7 @@ export default function NoteSidebar({ open, onClose, variant = 'permanent' }: No
 
   const { openSettings } = useSettingsStore();
   const { logout } = useAuthStore();
+  const { openDialog } = useDialogStore();
   const {
     notes,
     tags,
@@ -125,8 +127,26 @@ export default function NoteSidebar({ open, onClose, variant = 'permanent' }: No
   //----------------------------------------------------------------------------//
   // 로그아웃
   //----------------------------------------------------------------------------//
-  const handleLogout = async () => {
+  const logoutAndClear = async () => {
     await logout();
+    // 열린 탭의 노트 내용이 브라우저(localStorage)에 남지 않도록 비움
+    if (!useAuthStore.getState().isAuthenticated) {
+      useNoteStore.getState().reset();
+    }
+  };
+
+  const handleLogout = () => {
+    if (!useNoteStore.getState().tabs.some(isTabDirty)) {
+      logoutAndClear();
+      return;
+    }
+    openDialog({
+      title: t('note.unsavedChanges.title'),
+      message: t('note.unsavedChanges.logoutMessage'),
+      confirmText: t('note.sidebar.logout'),
+      cancelText: t('note.unsavedChanges.cancel'),
+      onConfirm: logoutAndClear,
+    });
   };
 
   //----------------------------------------------------------------------------//

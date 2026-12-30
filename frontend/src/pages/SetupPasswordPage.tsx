@@ -46,7 +46,7 @@ export default function SetupPasswordPage() {
   };
 
   return (
-    <AuthPageLayout icon={<Lock sx={{ fontSize: 32, color: 'white' }} />} title={t('common.appName')} subtitle={t('auth.setup.subtitle')}>
+    <AuthPageLayout icon={<Lock sx={{ fontSize: 32 }} />} title={t('common.appName')} subtitle={t('auth.setup.subtitle')}>
       {(error || validationError) && (
         <Alert severity='error' sx={{ width: '100%' }}>
           {validationError || error}

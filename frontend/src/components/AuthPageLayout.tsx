@@ -21,14 +21,13 @@ export default function AuthPageLayout({ icon, title, subtitle, children }: Auth
       >
         <Paper
           elevation={0}
-          sx={theme => ({
+          sx={{
             px: { xs: 3, sm: 6 },
             py: { xs: 4, sm: 6 },
             width: '100%',
             border: '1px solid',
             borderColor: 'divider',
-            bgcolor: theme.palette.mode === 'light' ? 'rgba(255,255,255,0.7)' : 'rgba(2,6,23,0.55)',
-          })}
+          }}
         >
           <Stack spacing={3} sx={{ alignItems: 'center' }}>
             {/* 아이콘 */}
@@ -37,7 +36,8 @@ export default function AuthPageLayout({ icon, title, subtitle, children }: Auth
                 width: 72,
                 height: 72,
                 borderRadius: '16px',
-                background: 'linear-gradient(135deg, rgba(59,130,246,0.9), rgba(124,58,237,0.9))',
+                bgcolor: 'primary.main',
+                color: 'primary.contrastText',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -53,9 +53,6 @@ export default function AuthPageLayout({ icon, title, subtitle, children }: Auth
                 variant='h4'
                 sx={{
                   fontWeight: 800,
-                  background: 'linear-gradient(135deg, #2563eb 0%, #7c3aed 60%, #10b981 100%)',
-                  WebkitBackgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
                 }}
                 gutterBottom
               >

@@ -55,6 +55,7 @@ export default {
       unsavedChanges: {
         title: 'Unsaved Changes',
         message: 'You have unsaved changes. Do you really want to close this note?',
+        logoutMessage: 'You have unsaved changes that will be lost if you log out. Continue?',
         confirm: 'Close',
         cancel: 'Cancel',
       },

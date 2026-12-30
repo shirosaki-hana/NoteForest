@@ -30,11 +30,7 @@ export default function LoginPage() {
   };
 
   return (
-    <AuthPageLayout
-      icon={<LoginIcon sx={{ fontSize: 32, color: 'white' }} />}
-      title={t('common.appName')}
-      subtitle={t('auth.login.subtitle')}
-    >
+    <AuthPageLayout icon={<LoginIcon sx={{ fontSize: 32 }} />} title={t('common.appName')} subtitle={t('auth.login.subtitle')}>
       {error && (
         <Alert severity='error' sx={{ width: '100%' }}>
           {error}

@@ -54,6 +54,7 @@ export default {
       unsavedChanges: {
         title: '저장되지 않은 변경사항',
         message: '저장하지 않은 변경사항이 있습니다. 정말로 닫으시겠습니까?',
+        logoutMessage: '저장하지 않은 변경사항이 있습니다. 로그아웃하면 사라집니다. 계속하시겠습니까?',
         confirm: '닫기',
         cancel: '취소',
       },

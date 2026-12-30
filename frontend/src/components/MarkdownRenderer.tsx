@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
@@ -13,7 +12,7 @@ import { Box, alpha, useTheme } from '@mui/material';
 //
 // 기능:
 // - GitHub Flavored Markdown 지원
-// - 코드 하이라이팅 (highlight.js) - 다크/라이트 모드 자동 전환
+// - 코드 하이라이팅 (highlight.js) - 에디터와 같은 문법 색상 사용
 // - 수학 수식 렌더링 (KaTeX)
 // - 따옴표 하이라이팅
 // - Material-UI 테마 연동
@@ -26,17 +25,7 @@ interface MarkdownRendererProps {
 export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
   const theme = useTheme();
 
-  // 테마 모드에 따라 highlight.js CSS를 동적으로 로드
-  useEffect(() => {
-    const isDark = theme.palette.mode === 'dark';
-
-    // 동적으로 로컬 CSS import
-    if (isDark) {
-      import('highlight.js/styles/github-dark.css');
-    } else {
-      import('highlight.js/styles/github.css');
-    }
-  }, [theme.palette.mode]);
+  const { syntax } = theme.palette;
 
   return (
     <Box
@@ -69,8 +58,7 @@ export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
           borderRadius: '4px',
           fontSize: '0.875rem',
           fontFamily: '"JetBrains Mono", "Menlo", "Monaco", "Courier New", monospace',
-          backgroundColor: theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)',
-          color: theme.palette.mode === 'dark' ? '#90caf9' : '#1976d2',
+          backgroundColor: 'background.raised',
         },
 
         // 코드 블록
@@ -82,7 +70,7 @@ export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
           marginTop: '8px',
           marginBottom: '16px',
           overflow: 'auto',
-          backgroundColor: theme.palette.mode === 'dark' ? 'rgba(0, 0, 0, 0.2)' : 'rgba(0, 0, 0, 0.03)',
+          backgroundColor: 'background.paper',
           '& code': {
             padding: 0,
             fontSize: '0.875rem',
@@ -90,6 +78,19 @@ export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
             color: 'inherit',
           },
         },
+
+        // 코드 하이라이팅 (highlight.js 클래스)
+        '& .hljs-comment, & .hljs-quote, & .hljs-meta': { color: syntax.comment },
+        '& .hljs-keyword, & .hljs-selector-tag, & .hljs-name, & .hljs-template-tag, & .hljs-deletion': { color: syntax.keyword },
+        '& .hljs-string, & .hljs-regexp, & .hljs-addition': { color: syntax.string },
+        '& .hljs-number, & .hljs-literal, & .hljs-symbol, & .hljs-bullet, & .hljs-variable, & .hljs-template-variable': {
+          color: syntax.number,
+        },
+        '& .hljs-title, & .hljs-section, & .hljs-link, & .hljs-selector-id': { color: syntax.function },
+        '& .hljs-type, & .hljs-built_in, & .hljs-attr, & .hljs-attribute, & .hljs-property, & .hljs-title.class_, & .hljs-selector-class, & .hljs-selector-attr, & .hljs-selector-pseudo':
+          { color: syntax.type },
+        '& .hljs-emphasis': { fontStyle: 'italic' },
+        '& .hljs-strong': { fontWeight: 700 },
 
         // 인용구
         '& blockquote': {
@@ -131,7 +132,7 @@ export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
           },
           '& th': {
             fontWeight: 600,
-            backgroundColor: theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.02)',
+            backgroundColor: 'background.paper',
           },
         },
 

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useState, useRef } from 'react';
 import {
   Box,
   IconButton,
@@ -8,7 +8,6 @@ import {
   Button,
   Tooltip,
   CircularProgress,
-  useTheme,
   ToggleButton,
   ToggleButtonGroup,
 } from '@mui/material';
@@ -22,14 +21,11 @@ import {
   FileDownload as ExportIcon,
   FileUpload as ImportIcon,
 } from '@mui/icons-material';
-import CodeMirror from '@uiw/react-codemirror';
-import { markdown } from '@codemirror/lang-markdown';
-import { EditorView } from '@codemirror/view';
 import { useTranslation } from 'react-i18next';
 import { useNoteStore } from '../stores/noteStore';
 import { useDialogStore } from '../stores/dialogStore';
 import { useSnackbarStore } from '../stores/snackbarStore';
-import { updateNote } from '../api/notes';
+import MarkdownEditor, { type EditorSession } from './MarkdownEditor';
 import MarkdownRenderer from './MarkdownRenderer';
 import { noteToMarkdown, parseMarkdownWithFrontMatter, downloadMarkdownFile, readMarkdownFile } from '../lib/markdownExport';
 
@@ -38,166 +34,78 @@ import { noteToMarkdown, parseMarkdownWithFrontMatter, downloadMarkdownFile, rea
 //------------------------------------------------------------------------------//
 export default function NoteEditor() {
   const { t } = useTranslation();
-  const theme = useTheme();
   const { openDialog } = useDialogStore();
   const { showError, showSuccess } = useSnackbarStore();
-  const {
-    currentNote,
-    currentNoteContent,
-    isLoadingNote,
-    isSaving,
-    setCurrentNoteContent,
-    saveCurrentNote,
-    deleteCurrentNote,
-    importNote,
-  } = useNoteStore();
+  const { tabs, activeTabId, loadingNoteId, pendingSaves, setTabTitle, saveTab, saveTabTitle, updateTabTags, deleteNote, importNote } =
+    useNoteStore();
+  const activeTab = tabs.find(tab => tab.id === activeTabId);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const [title, setTitle] = useState('');
   const [tagInput, setTagInput] = useState('');
   const [showTagInput, setShowTagInput] = useState(false);
-  const [prevNoteId, setPrevNoteId] = useState<number | null>(null);
   const [viewMode, setViewMode] = useState<'edit' | 'view'>('edit');
 
-  //----------------------------------------------------------------------------//
-  // CodeMirror 테마 생성 (Material-UI 테마와 연동)
-  //----------------------------------------------------------------------------//
-  const codeMirrorTheme = useMemo(
-    () =>
-      EditorView.theme(
-        {
-          '&': {
-            backgroundColor: `${theme.palette.background.default}`,
-            height: '100%',
-          },
-          '.cm-content': {
-            fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif',
-            fontSize: '15px',
-            lineHeight: '1.6',
-          },
-          '.cm-cursor, .cm-dropCursor': {
-            borderLeftColor: theme.palette.primary.main,
-          },
-          '&.cm-focused .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection': {
-            backgroundColor: theme.palette.mode === 'dark' ? 'rgba(144, 202, 249, 0.16)' : 'rgba(25, 118, 210, 0.12)',
-          },
-          '.cm-activeLine': {
-            backgroundColor: theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.02)',
-          },
-          '.cm-gutters': {
-            backgroundColor: theme.palette.background.paper,
-            color: theme.palette.text.secondary,
-            border: 'none',
-          },
-          '.cm-activeLineGutter': {
-            backgroundColor: theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.02)',
-          },
-          '.cm-lineNumbers .cm-gutterElement': {
-            color: theme.palette.text.disabled,
-          },
-        },
-        { dark: theme.palette.mode === 'dark' }
-      ),
-    [theme]
-  );
+  // 탭별 에디터 상태 (실행 취소 기록, 커서, 스크롤). 보기 모드로 바꿔도 유지되도록 여기서 보관
+  const [editorSessions] = useState(() => new Map<number, EditorSession>());
 
-  //----------------------------------------------------------------------------//
-  // 현재 노트가 변경되면 제목 업데이트
-  //----------------------------------------------------------------------------//
-  // 다른 노트로 전환될 때만 title을 초기화
-  if (currentNote && currentNote.id !== prevNoteId) {
-    setPrevNoteId(currentNote.id);
-    setTitle(currentNote.title);
-  } else if (!currentNote && prevNoteId !== null) {
-    setPrevNoteId(null);
-    setTitle('');
-  }
-
-  //----------------------------------------------------------------------------//
-  // 제목 저장
-  //----------------------------------------------------------------------------//
-  const handleTitleBlur = useCallback(async () => {
-    if (!currentNote || title === currentNote.title) return;
-
-    try {
-      await updateNote(currentNote.id, { title });
-      // 노트 리스트 갱신
-      const { loadNotes } = useNoteStore.getState();
-      loadNotes();
-    } catch {
-      showError(t('note.editor.messages.titleUpdateFailed'));
+  // 닫힌 탭의 에디터 상태 정리
+  useEffect(() => {
+    for (const id of editorSessions.keys()) {
+      if (!tabs.some(tab => tab.id === id)) {
+        editorSessions.delete(id);
+      }
     }
-  }, [currentNote, title, showError, t]);
+  }, [tabs, editorSessions]);
 
   //----------------------------------------------------------------------------//
   // 태그 추가
   //----------------------------------------------------------------------------//
   const handleAddTag = useCallback(async () => {
-    if (!currentNote || !tagInput.trim()) return;
+    const tagName = tagInput.trim();
+    if (activeTabId === null || !tagName) return;
 
     try {
-      const newTagNames = [...currentNote.tags.map(t => t.name), tagInput.trim()];
-      const response = await updateNote(currentNote.id, { tagNames: newTagNames });
-
+      await updateTabTags(activeTabId, tagNames => [...tagNames, tagName]);
       setTagInput('');
       setShowTagInput(false);
-
-      // currentNote만 업데이트 (편집 중인 content는 유지)
-      const { updateCurrentNote, loadNotes, loadTags } = useNoteStore.getState();
-      updateCurrentNote(response.note);
-      loadNotes();
-      loadTags();
       showSuccess(t('note.editor.messages.tagAdded'));
     } catch {
       showError(t('note.editor.messages.tagAddFailed'));
     }
-  }, [currentNote, tagInput, showError, showSuccess, t]);
+  }, [activeTabId, tagInput, updateTabTags, showError, showSuccess, t]);
 
   //----------------------------------------------------------------------------//
   // 태그 제거
   //----------------------------------------------------------------------------//
   const handleRemoveTag = useCallback(
     async (tagName: string) => {
-      if (!currentNote) return;
+      if (activeTabId === null) return;
 
       try {
-        const newTagNames = currentNote.tags.map(t => t.name).filter(name => name !== tagName);
-        const response = await updateNote(currentNote.id, { tagNames: newTagNames });
-
-        // currentNote만 업데이트 (편집 중인 content는 유지)
-        const { updateCurrentNote, loadNotes, loadTags } = useNoteStore.getState();
-        updateCurrentNote(response.note);
-        loadNotes();
-        loadTags();
+        await updateTabTags(activeTabId, tagNames => tagNames.filter(name => name !== tagName));
       } catch {
         showError(t('note.editor.messages.tagRemoveFailed'));
       }
     },
-    [currentNote, showError, t]
-  );
-
-  //----------------------------------------------------------------------------//
-  // 컨텐츠 변경
-  //----------------------------------------------------------------------------//
-  const handleContentChange = useCallback(
-    (value: string) => {
-      setCurrentNoteContent(value);
-    },
-    [setCurrentNoteContent]
+    [activeTabId, updateTabTags, showError, t]
   );
 
   //----------------------------------------------------------------------------//
   // 저장 핸들러
   //----------------------------------------------------------------------------//
   const handleSave = useCallback(() => {
-    saveCurrentNote();
-  }, [saveCurrentNote]);
+    if (activeTabId !== null) {
+      saveTab(activeTabId);
+    }
+  }, [activeTabId, saveTab]);
 
   //----------------------------------------------------------------------------//
   // 삭제 핸들러
   //----------------------------------------------------------------------------//
   const handleDelete = useCallback(() => {
+    if (activeTabId === null) return;
+
     openDialog({
       title: t('note.editor.deleteDialog.title'),
       message: t('note.editor.deleteDialog.message'),
@@ -205,14 +113,14 @@ export default function NoteEditor() {
       cancelText: t('note.editor.deleteDialog.cancel'),
       onConfirm: async () => {
         try {
-          await deleteCurrentNote();
+          await deleteNote(activeTabId);
           showSuccess(t('note.editor.messages.noteDeleted'));
         } catch {
           showError(t('note.editor.messages.noteDeleteFailed'));
         }
       },
     });
-  }, [deleteCurrentNote, openDialog, showError, showSuccess, t]);
+  }, [activeTabId, deleteNote, openDialog, showError, showSuccess, t]);
 
   //----------------------------------------------------------------------------//
   // 보기 모드 전환
@@ -227,24 +135,25 @@ export default function NoteEditor() {
   // 노트 내보내기 (Export)
   //----------------------------------------------------------------------------//
   const handleExport = useCallback(() => {
-    if (!currentNote) return;
+    if (!activeTab) return;
 
     try {
+      const title = activeTab.title.trim() || activeTab.note.title;
       const markdown = noteToMarkdown({
-        title: currentNote.title,
-        tags: currentNote.tags.map(t => t.name),
-        content: currentNoteContent,
+        title,
+        tags: activeTab.note.tags.map(t => t.name),
+        content: activeTab.content,
       });
 
       // 파일명에서 사용할 수 없는 문자 제거
-      const safeTitle = currentNote.title.replace(/[<>:"/\\|?*]/g, '_');
+      const safeTitle = title.replace(/[<>:"/\\|?*]/g, '_');
       downloadMarkdownFile(safeTitle, markdown);
 
       showSuccess(t('note.editor.importExport.exportSuccess'));
     } catch {
       showError(t('note.editor.importExport.exportFailed'));
     }
-  }, [currentNote, currentNoteContent, showSuccess, showError, t]);
+  }, [activeTab, showSuccess, showError, t]);
 
   //----------------------------------------------------------------------------//
   // 노트 불러오기 (Import)
@@ -315,7 +224,7 @@ export default function NoteEditor() {
   //----------------------------------------------------------------------------//
   // 로딩 중
   //----------------------------------------------------------------------------//
-  if (isLoadingNote) {
+  if (loadingNoteId !== null) {
     return (
       <Box
         sx={{
@@ -333,7 +242,7 @@ export default function NoteEditor() {
   //----------------------------------------------------------------------------//
   // 노트가 선택되지 않음
   //----------------------------------------------------------------------------//
-  if (!currentNote) {
+  if (!activeTab) {
     return (
       <Box
         sx={{
@@ -377,14 +286,14 @@ export default function NoteEditor() {
           py: 1,
           borderBottom: 1,
           borderColor: 'divider',
-          bgcolor: 'background.paper',
+          bgcolor: 'background.default',
         }}
       >
         <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
           <Tooltip title={t('note.editor.saveShortcut')}>
             <span>
-              <IconButton size='small' onClick={handleSave} disabled={isSaving} color='primary'>
-                {isSaving ? <CircularProgress size={20} /> : <SaveIcon />}
+              <IconButton size='small' onClick={handleSave} disabled={pendingSaves > 0} color='primary'>
+                {pendingSaves > 0 ? <CircularProgress size={20} /> : <SaveIcon />}
               </IconButton>
             </span>
           </Tooltip>
@@ -428,7 +337,7 @@ export default function NoteEditor() {
         </Box>
 
         <Typography variant='caption' color='text.secondary'>
-          {t('note.editor.lastUpdated')}: {new Date(currentNote.updatedAt).toLocaleString()}
+          {t('note.editor.lastUpdated')}: {new Date(activeTab.note.updatedAt).toLocaleString()}
         </Typography>
       </Box>
 
@@ -438,10 +347,11 @@ export default function NoteEditor() {
           fullWidth
           variant='standard'
           placeholder={t('note.editor.noteTitle')}
-          value={title}
-          onChange={e => setTitle(e.target.value)}
-          onBlur={handleTitleBlur}
+          value={activeTab.title}
+          onChange={e => setTabTitle(activeTab.id, e.target.value)}
+          onBlur={() => saveTabTitle(activeTab.id)}
           slotProps={{
+            htmlInput: { maxLength: 255 },
             input: {
               sx: {
                 fontSize: '1.5rem',
@@ -464,7 +374,7 @@ export default function NoteEditor() {
           flexWrap: 'wrap',
         }}
       >
-        {currentNote.tags.map(tag => (
+        {activeTab.note.tags.map(tag => (
           <Chip key={tag.id} label={tag.name} size='small' onDelete={() => handleRemoveTag(tag.name)} icon={<TagIcon />} />
         ))}
 
@@ -514,14 +424,9 @@ export default function NoteEditor() {
         }}
       >
         {viewMode === 'edit' ? (
-          <CodeMirror
-            value={currentNoteContent}
-            onChange={handleContentChange}
-            extensions={[markdown(), codeMirrorTheme, EditorView.lineWrapping]}
-            theme='none'
-          />
+          <MarkdownEditor noteId={activeTab.id} sessions={editorSessions} />
         ) : (
-          <MarkdownRenderer content={currentNoteContent} />
+          <MarkdownRenderer content={activeTab.content} />
         )}
       </Box>
     </Box>

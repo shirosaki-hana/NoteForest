@@ -31,19 +31,7 @@ export default function SettingsDialog() {
   };
 
   return (
-    <Dialog
-      open={isOpen}
-      onClose={closeSettings}
-      maxWidth='sm'
-      fullWidth
-      slotProps={{
-        paper: {
-          sx: {
-            borderRadius: 3,
-          },
-        },
-      }}
-    >
+    <Dialog open={isOpen} onClose={closeSettings} maxWidth='sm' fullWidth>
       <DialogTitle
         sx={{
           display: 'flex',

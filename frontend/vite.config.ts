@@ -41,7 +41,7 @@ export default defineConfig(({ mode }) => {
               // CodeMirror 에디터 계열 (에디터 진입 시에만 필요하므로 별도 청크로 분리)
               {
                 name: 'vendor-editor',
-                test: pkg('@codemirror|@uiw|@lezer|@marijn|codemirror|style-mod|w3c-keyname|crelt'),
+                test: pkg('@codemirror|@lezer|@marijn|codemirror|style-mod|w3c-keyname|crelt'),
                 priority: 16,
               },
               // 마크다운 렌더링 계열 (react-markdown + remark/rehype + highlight.js + katex 등)

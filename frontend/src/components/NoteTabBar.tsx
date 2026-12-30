@@ -1,7 +1,7 @@
-import { Box, IconButton, Typography, useTheme } from '@mui/material';
+import { Box, IconButton, Typography } from '@mui/material';
 import { Close as CloseIcon, Menu as MenuIcon, FiberManualRecord as DotIcon } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
-import { useNoteStore } from '../stores/noteStore';
+import { isTabDirty, useNoteStore } from '../stores/noteStore';
 
 //------------------------------------------------------------------------------//
 // Props
@@ -15,8 +15,7 @@ interface NoteTabBarProps {
 //------------------------------------------------------------------------------//
 export default function NoteTabBar({ onMenuClick }: NoteTabBarProps) {
   const { t } = useTranslation();
-  const theme = useTheme();
-  const { tabs, setActiveTab, closeTab } = useNoteStore();
+  const { tabs, activeTabId, setActiveTab, closeTab } = useNoteStore();
 
   //----------------------------------------------------------------------------//
   // 탭 클릭 핸들러
@@ -69,12 +68,11 @@ export default function NoteTabBar({ onMenuClick }: NoteTabBarProps) {
       <Box
         sx={{
           display: 'flex',
-          alignItems: 'center',
+          alignItems: 'stretch',
+          alignSelf: 'stretch',
           flex: 1,
           overflow: 'auto',
-          '&::-webkit-scrollbar': {
-            height: 0,
-          },
+          scrollbarWidth: 'none',
         }}
       >
         {tabs.length === 0 ? (
@@ -95,16 +93,17 @@ export default function NoteTabBar({ onMenuClick }: NoteTabBarProps) {
               sx={{
                 display: 'flex',
                 alignItems: 'center',
-                height: '100%',
                 px: 2,
                 minWidth: 120,
                 maxWidth: 200,
                 borderRight: 1,
                 borderColor: 'divider',
                 cursor: 'pointer',
-                bgcolor: tab.isActive ? 'action.selected' : 'transparent',
+                // 활성 탭은 아래 에디터와 같은 배경색으로 이어지게 표시
+                bgcolor: tab.id === activeTabId ? 'background.default' : 'transparent',
+                boxShadow: theme => (tab.id === activeTabId ? `inset 0 2px ${theme.palette.primary.main}` : 'none'),
                 '&:hover': {
-                  bgcolor: tab.isActive ? 'action.selected' : 'action.hover',
+                  bgcolor: tab.id === activeTabId ? 'background.default' : 'action.hover',
                   '& .close-button': {
                     opacity: 1,
                   },
@@ -113,12 +112,12 @@ export default function NoteTabBar({ onMenuClick }: NoteTabBarProps) {
               }}
             >
               {/* 수정 표시 */}
-              {tab.isDirty && (
+              {isTabDirty(tab) && (
                 <DotIcon
                   sx={{
                     fontSize: 12,
                     mr: 0.5,
-                    color: theme.palette.mode === 'dark' ? 'primary.light' : 'primary.main',
+                    color: 'primary.main',
                   }}
                 />
               )}
@@ -132,8 +131,8 @@ export default function NoteTabBar({ onMenuClick }: NoteTabBarProps) {
                   textOverflow: 'ellipsis',
                   whiteSpace: 'nowrap',
                   fontSize: '0.85rem',
-                  fontWeight: tab.isActive ? 500 : 400,
-                  color: tab.isActive ? 'text.primary' : 'text.secondary',
+                  fontWeight: tab.id === activeTabId ? 500 : 400,
+                  color: tab.id === activeTabId ? 'text.primary' : 'text.secondary',
                 }}
               >
                 {tab.title || t('note.tabBar.untitled')}
@@ -147,7 +146,7 @@ export default function NoteTabBar({ onMenuClick }: NoteTabBarProps) {
                 sx={{
                   ml: 0.5,
                   p: 0.5,
-                  opacity: tab.isActive ? 1 : 0,
+                  opacity: tab.id === activeTabId ? 1 : 0,
                   transition: 'opacity 0.15s',
                   '&:hover': {
                     bgcolor: 'action.hover',

@@ -1,38 +1,11 @@
 import { createTheme } from '@mui/material';
+import { darkPalette, lightPalette } from './palette';
 
 export function createAppTheme(mode: 'light' | 'dark') {
   return createTheme({
     palette: {
-      mode,
-      primary: {
-        main: mode === 'light' ? '#2563eb' : '#3b82f6',
-        light: mode === 'light' ? '#3b82f6' : '#60a5fa',
-        dark: mode === 'light' ? '#1e40af' : '#1d4ed8',
-      },
-      secondary: {
-        main: mode === 'light' ? '#7c3aed' : '#8b5cf6',
-        light: mode === 'light' ? '#8b5cf6' : '#a78bfa',
-        dark: mode === 'light' ? '#6d28d9' : '#7c3aed',
-      },
-      success: {
-        main: mode === 'light' ? '#10b981' : '#34d399',
-        light: mode === 'light' ? '#34d399' : '#6ee7b7',
-        dark: mode === 'light' ? '#059669' : '#10b981',
-      },
-      error: {
-        main: mode === 'light' ? '#ef4444' : '#f87171',
-        light: mode === 'light' ? '#f87171' : '#fca5a5',
-        dark: mode === 'light' ? '#dc2626' : '#ef4444',
-      },
-      background: {
-        default: mode === 'light' ? '#f8fafc' : '#0b1220',
-        paper: mode === 'light' ? 'rgba(255,255,255,0.65)' : 'rgba(2,6,23,0.55)',
-      },
-      text: {
-        primary: mode === 'light' ? '#0f172a' : '#e2e8f0',
-        secondary: mode === 'light' ? '#64748b' : '#94a3b8',
-      },
-      divider: mode === 'light' ? 'rgba(2,6,23,0.08)' : 'rgba(148,163,184,0.16)',
+      ...(mode === 'dark' ? darkPalette : lightPalette),
+      contrastThreshold: 4.5,
     },
     typography: {
       fontFamily: [
@@ -53,100 +26,49 @@ export function createAppTheme(mode: 'light' | 'dark') {
       h4: { fontWeight: 600 },
       h5: { fontWeight: 600 },
       h6: { fontWeight: 600 },
-      button: { fontWeight: 600 },
+      button: { fontWeight: 600, textTransform: 'none' },
     },
     shape: {
-      borderRadius: 12,
+      borderRadius: 8,
     },
     components: {
       MuiCssBaseline: {
-        styleOverrides: {
-          body: {
-            backgroundImage:
-              mode === 'light'
-                ? 'radial-gradient(40rem 40rem at -10% -20%, rgba(37, 99, 235, 0.08), transparent), radial-gradient(50rem 40rem at 120% -10%, rgba(147, 51, 234, 0.08), transparent)'
-                : 'radial-gradient(40rem 40rem at -10% -20%, rgba(37, 99, 235, 0.15), transparent), radial-gradient(50rem 40rem at 120% -10%, rgba(147, 51, 234, 0.12), transparent)',
-            backgroundAttachment: 'fixed',
-          },
+        styleOverrides: theme => ({
           '::selection': {
-            backgroundColor: mode === 'light' ? 'rgba(37,99,235,0.2)' : 'rgba(59,130,246,0.25)',
+            backgroundColor: theme.alpha(theme.palette.primary.main, 0.3),
           },
-          // 커스텀 스크롤바 스타일 (WebKit 기반 브라우저: Chrome, Edge, Safari)
-          '*::-webkit-scrollbar': {
-            width: '12px',
-            height: '12px',
-          },
-          '*::-webkit-scrollbar-track': {
-            background: mode === 'light' ? 'rgba(0,0,0,0.03)' : 'rgba(255,255,255,0.03)',
-            borderRadius: '10px',
-          },
-          '*::-webkit-scrollbar-thumb': {
-            background: mode === 'light' ? 'rgba(0,0,0,0.15)' : 'rgba(255,255,255,0.15)',
-            borderRadius: '10px',
-            border: mode === 'light' ? '3px solid #f8fafc' : '3px solid #0b1220',
-            transition: 'background 0.2s',
-          },
-          '*::-webkit-scrollbar-thumb:hover': {
-            background: mode === 'light' ? 'rgba(0,0,0,0.25)' : 'rgba(255,255,255,0.25)',
-          },
-          '*::-webkit-scrollbar-thumb:active': {
-            background: mode === 'light' ? 'rgba(37,99,235,0.4)' : 'rgba(59,130,246,0.4)',
-          },
-          // Firefox용 스크롤바 스타일
           '*': {
             scrollbarWidth: 'thin',
-            scrollbarColor: mode === 'light' ? 'rgba(0,0,0,0.15) rgba(0,0,0,0.03)' : 'rgba(255,255,255,0.15) rgba(255,255,255,0.03)',
+            scrollbarColor: `${theme.alpha(theme.palette.text.secondary, 0.5)} transparent`,
           },
-        },
+        }),
       },
       MuiButton: {
         defaultProps: { disableElevation: true },
-        styleOverrides: {
-          root: {
-            textTransform: 'none',
-            fontWeight: 600,
-            borderRadius: 10,
-          },
-          sizeLarge: { paddingTop: 10, paddingBottom: 10 },
-        },
-      },
-      MuiOutlinedInput: {
-        styleOverrides: {
-          root: {
-            borderRadius: 12,
-          },
-          input: {
-            paddingTop: 14,
-            paddingBottom: 14,
-          },
-        },
       },
       MuiPaper: {
         styleOverrides: {
-          root: {
-            borderRadius: 16,
-            backgroundImage: 'none',
-            backdropFilter: 'saturate(160%) blur(12px)',
-          },
+          root: { backgroundImage: 'none' },
         },
       },
-      MuiAppBar: {
-        defaultProps: { elevation: 0 },
+      MuiAlert: {
         styleOverrides: {
-          root: {
-            backgroundImage: 'none',
-            backdropFilter: 'saturate(150%) blur(10px)',
-          },
+          // MUI는 다크 모드에서 배경은 dark, 글자색은 main 기준으로 골라 대비가 부족해짐
+          filled: ({ theme }) => (theme.palette.mode === 'dark' ? { color: '#fff' } : {}),
+        },
+      },
+      MuiDrawer: {
+        styleOverrides: {
+          paper: { borderRadius: 0 },
         },
       },
       MuiDialog: {
         styleOverrides: {
-          paper: { borderRadius: 16, backgroundImage: 'none', backdropFilter: 'blur(12px)' },
-        },
-      },
-      MuiToggleButtonGroup: {
-        styleOverrides: {
-          grouped: { borderRadius: 10 },
+          paper: ({ theme }) => ({
+            borderRadius: 12,
+            // 다크 모드에서는 그림자가 잘 보이지 않으므로 밝은 면으로 구분
+            backgroundColor: theme.palette.mode === 'dark' ? theme.palette.background.raised : theme.palette.background.default,
+          }),
         },
       },
     },
