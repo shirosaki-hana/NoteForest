@@ -1,4 +1,5 @@
 import { createTheme } from '@mui/material';
+import { FONT_SANS } from './fonts';
 import { darkPalette, lightPalette } from './palette';
 
 export function createAppTheme(mode: 'light' | 'dark') {
@@ -8,18 +9,7 @@ export function createAppTheme(mode: 'light' | 'dark') {
       contrastThreshold: 4.5,
     },
     typography: {
-      fontFamily: [
-        '-apple-system',
-        'BlinkMacSystemFont',
-        '"Segoe UI"',
-        'Roboto',
-        '"Helvetica Neue"',
-        'Arial',
-        'sans-serif',
-        '"Apple Color Emoji"',
-        '"Segoe UI Emoji"',
-        '"Segoe UI Symbol"',
-      ].join(','),
+      fontFamily: FONT_SANS,
       h1: { fontWeight: 700 },
       h2: { fontWeight: 700 },
       h3: { fontWeight: 600 },

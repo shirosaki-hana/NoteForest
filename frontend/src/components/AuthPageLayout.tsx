@@ -52,7 +52,7 @@ export default function AuthPageLayout({ icon, title, subtitle, children }: Auth
                 component='h1'
                 variant='h4'
                 sx={{
-                  fontWeight: 800,
+                  fontWeight: 700,
                 }}
                 gutterBottom
               >

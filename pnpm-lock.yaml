@@ -127,6 +127,12 @@ importers:
       '@emotion/styled':
         specifier: ^11.14.1
         version: 11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@11.0.0))(@types/react@19.3.4)(react@19.3.1)(supports-color@11.0.0)
+      '@fontsource-variable/fira-code':
+        specifier: ^6.0.0
+        version: 6.0.0
+      '@fontsource/pretendard':
+        specifier: ^6.0.2
+        version: 6.0.2
       '@lezer/highlight':
         specifier: ^1.2.5
         version: 1.2.5
@@ -626,6 +632,12 @@ packages:
 
   '@fastify/static@11.0.0':
     resolution: {integrity: sha512-QCa8K1wesN35bBXnI0zmXJWjUoisrTtiaXJpbGBUjWH6vATzQ9B0Z4GVjmoF08N7CtLHAOvUWzpUqxrFIJBuMQ==}
+
+  '@fontsource-variable/fira-code@6.0.0':
+    resolution: {integrity: sha512-6yS7zdMQs6fr6b9WijMYj0nm2c0T9diKzkVU+7L2xfdfcqHp31IE2tnjU2Tqu1fK84WUYFs9xDQ/tTWH//tKsA==}
+
+  '@fontsource/pretendard@6.0.2':
+    resolution: {integrity: sha512-0XgUTgWz2C0K4bX40AGqBDbDvcJBDj7dTyWbFzyvOJEg+fURKYqm/ZvEwdSCw0oWbhTR/kHB1AUP8BCVrOrgIQ==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -3269,6 +3281,10 @@ snapshots:
       fastify-plugin: 6.0.1
       fastq: 1.20.5
       glob: 14.0.9
+
+  '@fontsource-variable/fira-code@6.0.0': {}
+
+  '@fontsource/pretendard@6.0.2': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

@@ -5,6 +5,7 @@ import rehypeHighlight from 'rehype-highlight';
 import rehypeKatex from 'rehype-katex';
 import rehypeRaw from 'rehype-raw';
 import rehypeQuoteHighlight from '../lib/rehypeQuoteHighlight';
+import { FONT_MONO } from '../theme/fonts';
 import { Box, alpha, useTheme } from '@mui/material';
 
 //------------------------------------------------------------------------------//
@@ -32,7 +33,6 @@ export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
       sx={{
         flexGrow: 1,
         padding: 0,
-        fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif',
         fontSize: '15px',
         lineHeight: 1.6,
         color: 'text.primary',
@@ -57,7 +57,7 @@ export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
           padding: '2px 6px',
           borderRadius: '4px',
           fontSize: '0.875rem',
-          fontFamily: '"JetBrains Mono", "Menlo", "Monaco", "Courier New", monospace',
+          fontFamily: FONT_MONO,
           backgroundColor: 'background.raised',
         },
 

@@ -3,6 +3,7 @@ import type { Extension } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
 import { tags } from '@lezer/highlight';
 import { alpha, type Theme } from '@mui/material';
+import { FONT_MONO, FONT_SANS } from './fonts';
 
 /**
  * CodeMirror 테마 생성 (Material-UI 테마와 연동)
@@ -18,7 +19,7 @@ export function createEditorTheme({ palette }: Theme): Extension {
         backgroundColor: background.default,
       },
       '.cm-content': {
-        fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif',
+        fontFamily: FONT_SANS,
         fontSize: '15px',
         lineHeight: '1.6',
         caretColor: primary.main,
@@ -36,7 +37,7 @@ export function createEditorTheme({ palette }: Theme): Extension {
       '.cm-searchMatch, .cm-searchMatch span': { color: text.primary },
 
       // 줄 번호
-      '.cm-gutters': { backgroundColor: background.default, color: text.disabled, border: 'none' },
+      '.cm-gutters': { fontFamily: FONT_MONO, backgroundColor: background.default, color: text.disabled, border: 'none' },
       '.cm-activeLineGutter': { backgroundColor: alpha(text.primary, 0.05), color: text.primary },
       '.cm-foldPlaceholder': { backgroundColor: background.raised, borderColor: divider, color: text.secondary },
 
@@ -68,7 +69,7 @@ export function createEditorTheme({ palette }: Theme): Extension {
     { tag: tags.emphasis, fontStyle: 'italic' },
     { tag: tags.strikethrough, textDecoration: 'line-through' },
     { tag: tags.quote, color: text.secondary },
-    { tag: tags.monospace, fontFamily: '"JetBrains Mono", Menlo, Monaco, Consolas, monospace', fontSize: '0.93em' },
+    { tag: tags.monospace, fontFamily: FONT_MONO, fontSize: '0.93em' },
     { tag: tags.link, color: syntax.function },
     { tag: tags.url, color: syntax.function, textDecoration: 'underline' },
     { tag: [tags.processingInstruction, tags.contentSeparator, tags.labelName], color: syntax.comment },
