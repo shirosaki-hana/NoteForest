@@ -19,6 +19,14 @@ const logLevels = {
   SUCCESS: { color: ansi.green, bg: ansi.bgGreen },
 } as const;
 
+// 로그 인자를 문자열로 변환 (Error는 JSON.stringify 시 {}가 되므로 스택을 출력)
+const formatArg = (arg: unknown): string => {
+  if (arg instanceof Error) {
+    return arg.stack ?? arg.message;
+  }
+  return typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg);
+};
+
 // 로그 메시지 포맷팅 함수
 const formatMessage = (level: keyof typeof logLevels, ...args: unknown[]): void => {
   const timestamp = getTimestamp();
@@ -26,7 +34,7 @@ const formatMessage = (level: keyof typeof logLevels, ...args: unknown[]): void 
 
   const levelTag = bg(ansi.white.bold(` ${level} `));
   const timeTag = ansi.dim(timestamp);
-  const message = args.map(arg => (typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg))).join(' ');
+  const message = args.map(formatArg).join(' ');
 
   // eslint-disable-next-line no-console
   console.log(`${levelTag} ${timeTag} ${color(message)}`);

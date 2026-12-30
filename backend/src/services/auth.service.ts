@@ -1,5 +1,5 @@
 import ms from 'ms';
-import { database } from '../database/index.js';
+import { authRepository } from '../database/index.js';
 import { env, isProduction } from '../config/index.js';
 import { hash as argon2Hash, verify as argon2Verify } from '@node-rs/argon2';
 import { LoginRequestSchema, SetupPasswordRequestSchema } from '@noteforest/types';
@@ -27,8 +27,7 @@ export function getCookieOptions(): CookieSerializeOptions {
  * 비밀번호가 설정되어 있는지 확인
  */
 export async function isPasswordSetup(): Promise<boolean> {
-  const auth = await database.auth.findFirst();
-  return Boolean(auth?.passwordHash);
+  return Boolean(authRepository.findPasswordHash());
 }
 
 /**
@@ -38,17 +37,9 @@ export async function isPasswordSetup(): Promise<boolean> {
 export async function setupPassword(body: unknown): Promise<void> {
   const { password } = SetupPasswordRequestSchema.parse(body) satisfies SetupPasswordRequest;
 
-  const exists = await database.auth.findFirst();
-  if (exists?.passwordHash) {
+  // 해싱하는 동안 다른 요청이 먼저 설정했을 수 있으므로 저장 결과도 확인
+  if (authRepository.findPasswordHash() || !authRepository.createPasswordHash(await argon2Hash(password))) {
     throw Object.assign(new Error('Already configured'), { statusCode: 400 });
-  }
-
-  const passwordHash = await argon2Hash(password);
-
-  if (exists) {
-    await database.auth.update({ where: { id: exists.id }, data: { passwordHash } });
-  } else {
-    await database.auth.create({ data: { id: 1, passwordHash } });
   }
 }
 
@@ -60,12 +51,12 @@ export async function setupPassword(body: unknown): Promise<void> {
 export async function login(body: unknown): Promise<string> {
   const { password } = LoginRequestSchema.parse(body) satisfies LoginRequest;
 
-  const record = await database.auth.findFirst();
-  if (!record?.passwordHash) {
+  const passwordHash = authRepository.findPasswordHash();
+  if (!passwordHash) {
     throw Object.assign(new Error('Setup required'), { statusCode: 400 });
   }
 
-  const isValid = await argon2Verify(record.passwordHash, password);
+  const isValid = await argon2Verify(passwordHash, password);
   if (!isValid) {
     throw Object.assign(new Error('Invalid credentials'), { statusCode: 401 });
   }

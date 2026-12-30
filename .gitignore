@@ -7,10 +7,9 @@ node_modules/
 # dotenv environment variable files
 .env
 
-# Prisma
+# SQLite
 *.db
 *.db-journal
-**/prismaclient/
 
 # media
 backend/media/

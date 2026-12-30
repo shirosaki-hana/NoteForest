@@ -19,13 +19,7 @@
     "format": "pnpm -r run format",
     "format:check": "pnpm -r run format:check",
     "start": "pnpm --filter backend run start",
-    "clean": "pnpm --filter backend run clean && pnpm --filter frontend run clean && pnpm --filter types run clean",
-    "db:status": "pnpm --filter backend db:status",
-    "db:dev": "pnpm --filter backend db:dev",
-    "db:deploy": "pnpm --filter backend db:deploy",
-    "db:generate": "pnpm --filter backend db:generate",
-    "db:studio": "pnpm --filter backend db:studio",
-    "db:reset": "pnpm --filter backend db:reset"
+    "clean": "pnpm --filter backend run clean && pnpm --filter frontend run clean && pnpm --filter types run clean"
   },
   "dependencies": {
     "zod": "^4.6.7"
@@ -33,15 +27,14 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "concurrently": "^10.1.0",
-    "cpy-cli": "^7.0.0",
     "cross-env": "^10.1.0",
-    "eslint": "^10.16.0",
+    "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
-    "globals": "^17.15.0",
-    "prettier": "^3.10.1",
-    "rimraf": "^6.1.4",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "rimraf": "^6.1.6",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.74.0"
+    "typescript-eslint": "^8.79.0"
   }
 }

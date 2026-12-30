@@ -15,8 +15,6 @@ export default defineConfig([
     ignores: [
       '**/dist/**',
       '**/node_modules/**',
-      '**/prisma/migrations/**',
-      '**/prismaclient**',
       '**/test/**',
       '**/temp/**'
     ],

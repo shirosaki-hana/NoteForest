@@ -8,7 +8,7 @@ import staticFiles from '@fastify/static';
 import apiRoutes from './api/index.js';
 import { logger } from './utils/index.js';
 import { env, fastifyConfig, helmetConfig, rateLimitConfig, corsConfig, staticFilesConfig } from './config/index.js';
-import { checkDatabaseConnection, disconnectDatabase } from './database/index.js';
+import { connectDatabase, disconnectDatabase, runMigrations } from './database/index.js';
 import { notFoundHandler, errorHandler } from './handlers/index.js';
 import { startSessionPruning, stopSessionPruning } from './services/index.js';
 //------------------------------------------------------------------------------//
@@ -35,11 +35,12 @@ async function createFastifyApp() {
 async function startServer(host: string, port: number) {
   logger.info(`Starting server... [Environment: ${env.NODE_ENV}]`);
 
-  const fastify = await createFastifyApp();
+  await connectDatabase();
+  await runMigrations();
 
-  startSessionPruning();
-  await checkDatabaseConnection();
+  const fastify = await createFastifyApp();
   await fastify.listen({ port, host: host });
+  startSessionPruning(); // 시작 실패 시 타이머가 프로세스 종료를 막지 않도록 마지막에 시작
   logger.success(`Server is running on http://${host}:${port}`);
 
   return fastify;
@@ -52,7 +53,7 @@ async function gracefulShutdown(fastify: Awaited<ReturnType<typeof createFastify
   try {
     stopSessionPruning(); // 세션 정리 타이머 중지
     await fastify.close(); // Fastify 서버 종료
-    await disconnectDatabase(); // 데이터베이스 연결 해제
+    disconnectDatabase(); // 데이터베이스 연결 해제
     logger.success('Server closed successfully');
     process.exitCode = 0;
   } catch (error) {

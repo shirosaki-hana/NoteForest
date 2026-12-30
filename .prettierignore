@@ -1,10 +1,6 @@
 # Directories to ignore (any location)
 **/dist/
 **/node_modules/
-**/prismaclient/
-
-# Backend specific
-**/prisma/migrations/
 
 # Frontend specific
 **/public/

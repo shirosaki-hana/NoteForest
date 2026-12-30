@@ -4,14 +4,7 @@ packages:
   - types
 
 allowBuilds:
-  '@prisma/engines': true
-  better-sqlite3: true
   esbuild: true
-  prisma: true
 
 onlyBuiltDependencies:
-  - '@prisma/client'
-  - '@prisma/engines'
-  - better-sqlite3
   - esbuild
-  - prisma

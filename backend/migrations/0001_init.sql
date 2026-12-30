@@ -1,5 +1,12 @@
--- CreateTable
-CREATE TABLE "notes" (
+-- Prisma로 만들어진 기존 DB에도 그대로 적용할 수 있도록 IF NOT EXISTS를 사용합니다.
+CREATE TABLE IF NOT EXISTS "auth" (
+    "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT DEFAULT 1,
+    "passwordHash" TEXT NOT NULL,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" DATETIME NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS "notes" (
     "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
     "title" TEXT NOT NULL,
     "content" TEXT NOT NULL,
@@ -7,15 +14,13 @@ CREATE TABLE "notes" (
     "updatedAt" DATETIME NOT NULL
 );
 
--- CreateTable
-CREATE TABLE "tags" (
+CREATE TABLE IF NOT EXISTS "tags" (
     "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
     "name" TEXT NOT NULL,
     "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
--- CreateTable
-CREATE TABLE "note_tags" (
+CREATE TABLE IF NOT EXISTS "note_tags" (
     "noteId" INTEGER NOT NULL,
     "tagId" INTEGER NOT NULL,
 
@@ -24,5 +29,4 @@ CREATE TABLE "note_tags" (
     CONSTRAINT "note_tags_tagId_fkey" FOREIGN KEY ("tagId") REFERENCES "tags" ("id") ON DELETE CASCADE ON UPDATE CASCADE
 );
 
--- CreateIndex
-CREATE UNIQUE INDEX "tags_name_key" ON "tags"("name");
+CREATE UNIQUE INDEX IF NOT EXISTS "tags_name_key" ON "tags"("name");
